@@ -43,10 +43,45 @@ body {
 }
 
 .logo {
+  position: relative;
   width: 36px;
   height: 36px;
-  display: block;
+  border-radius: 7px;
+  background: var(--ink);
   flex-shrink: 0;
+}
+
+.logo-back {
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #71717a;
+  border-radius: 2px;
+}
+
+.logo-front {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 17px;
+  height: 15px;
+  background: var(--ink);
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-play {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 6px solid #ffffff;
 }
 
 .header h1 {
