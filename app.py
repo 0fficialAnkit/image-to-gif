@@ -12,7 +12,7 @@ from gif_engine import ASPECT_RATIOS, EFFECT_CHOICES, convert_image_bytes_to_gif
 BASE_DIR = Path(__file__).resolve().parent
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
 
-app = FastAPI(title="GIF Studio", version="1.0.0")
+app = FastAPI(title="gifd", version="1.0.0")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
