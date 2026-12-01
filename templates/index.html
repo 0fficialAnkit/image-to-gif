@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image to GIF</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1>Image to GIF</h1>
+      <p>Convert JPG, JPEG, or PNG images into looping GIFs.</p>
+    </header>
+
+    <main class="grid">
+      <section class="panel controls">
+        <div class="block">
+          <div class="block-head">
+            <span class="label">Source image</span>
+          </div>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload JPG, JPEG, or PNG image">
+            <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+            <p class="drop-main">Drop an image here, or <u>browse</u></p>
+            <p class="drop-sub">JPG, JPEG, PNG &middot; max 15 MB</p>
+            <p id="fileNameBadge" class="file-name hidden"></p>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <span class="label">Motion</span>
+          </div>
+          <div class="preset-grid" id="effectGrid">
+            <button type="button" class="preset-card active" data-effect="cinematic">
+              <strong>Cinematic</strong>
+              <span>Zoom, pan, subtle pulse</span>
+            </button>
+            <button type="button" class="preset-card" data-effect="kenburns">
+              <strong>Ken Burns</strong>
+              <span>Zoom and pan</span>
+            </button>
+            <button type="button" class="preset-card" data-effect="zoom_out">
+              <strong>Zoom out</strong>
+              <span>Pull back from focus</span>
+            </button>
+            <button type="button" class="preset-card" data-effect="breathe">
+              <strong>Breathe</strong>
+              <span>Soft radial pulse</span>
+            </button>
+            <button type="button" class="preset-card" data-effect="float">
+              <strong>Float</strong>
+              <span>Gentle drift and tilt</span>
+            </button>
+            <button type="button" class="preset-card" data-effect="sway">
+              <strong>Sway</strong>
+              <span>Soft wave motion</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <span class="label">Aspect ratio</span>
+          </div>
+          <div class="pill-row" id="aspectGrid">
+            <button type="button" class="pill active" data-aspect="original">Original</button>
+            <button type="button" class="pill" data-aspect="1:1">1:1</button>
+            <button type="button" class="pill" data-aspect="16:9">16:9</button>
+            <button type="button" class="pill" data-aspect="9:16">9:16</button>
+            <button type="button" class="pill" data-aspect="4:5">4:5</button>
+          </div>
+        </div>
+
+        <div class="block sliders">
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="intensityRange">Intensity</label>
+              <span id="intensityVal" class="mono">1.0x</span>
+            </div>
+            <input id="intensityRange" type="range" min="0.3" max="2.0" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="fpsRange">Frame rate</label>
+              <span id="fpsVal" class="mono">20 fps</span>
+            </div>
+            <input id="fpsRange" type="range" min="8" max="30" step="1" value="20" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="framesRange">Frames</label>
+              <span id="framesVal" class="mono">36 frames</span>
+            </div>
+            <input id="framesRange" type="range" min="16" max="60" step="2" value="36" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sizeRange">Max size</label>
+              <span id="sizeVal" class="mono">640 px</span>
+            </div>
+            <input id="sizeRange" type="range" min="320" max="800" step="40" value="640" />
+          </div>
+        </div>
+
+        <div class="block inline-block">
+          <div>
+            <label for="bgColorInput" class="label">PNG background</label>
+            <p class="hint">Applied when image has alpha</p>
+          </div>
+          <div class="color-row">
+            <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+            <button type="button" class="swatch" data-color="#f4f4f5" style="background:#f4f4f5" title="Light Gray"></button>
+            <button type="button" class="swatch" data-color="#18181b" style="background:#18181b" title="Black"></button>
+            <input id="bgColorInput" type="color" value="#ffffff" aria-label="Custom background color" />
+          </div>
+        </div>
+
+        <button id="convertBtn" type="button" class="btn-primary" disabled>
+          Convert to GIF
+        </button>
+        <p id="errorBox" class="error hidden"></p>
+      </section>
+
+      <section class="previews">
+        <div class="panel preview-box">
+          <div class="box-head">
+            <div>
+              <h2>Input</h2>
+              <p class="hint">Click image to set focal point</p>
+            </div>
+            <button id="resetFocusBtn" type="button" class="btn-secondary">Reset center</button>
+          </div>
+          <div id="sourceStage" class="stage empty">
+            <p class="placeholder-text">No image selected</p>
+            <div id="focusWrapper" class="focus-wrapper hidden">
+              <img id="sourcePreview" alt="Uploaded image preview" />
+              <div id="focusPin" class="focus-pin" title="Focal point"></div>
+            </div>
+          </div>
+          <div class="meta-bar">
+            <span>Focus <span id="focusCoords" class="mono">50%, 50%</span></span>
+            <span id="origDims" class="mono">&mdash;</span>
+          </div>
+        </div>
+
+        <div class="panel preview-box">
+          <div class="box-head">
+            <div>
+              <h2>Output</h2>
+              <p class="hint">Looping GIF preview</p>
+            </div>
+            <a id="downloadBtn" class="btn-download disabled" download="animation.gif" aria-disabled="true">
+              Download GIF
+            </a>
+          </div>
+          <div id="resultStage" class="stage empty">
+            <p id="resultPlaceholder" class="placeholder-text">Converted GIF will appear here</p>
+            <div id="loadingOverlay" class="loading hidden">
+              <div class="spinner"></div>
+              <span>Rendering...</span>
+            </div>
+            <img id="gifPreview" class="hidden" alt="Generated animated GIF" />
+          </div>
+          <div class="meta-bar">
+            <span id="gifDims" class="mono">Dimensions: &mdash;</span>
+            <span id="gifStats" class="mono">Size: &mdash;</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
